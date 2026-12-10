@@ -72,77 +72,72 @@ def sobre():
     }), 200
 
 
+
+
+
+
+   # Procura o dispositivo no banco pelo id_cliente
+def buscar_dispositivo_por_cliente(id_cliente):
+    conexao = conectar()
+    cursor = conexao.cursor()
+    cursor.execute('SELECT id FROM dispositivo WHERE id_cliente = %s', (id_cliente,))
+    dispositivo = cursor.fetchone()  # None se não encontrar
+    cursor.close()
+    conexao.close()
+    return dispositivo
+
+
+# Recebe o status do serviço MQTT
+@app.route('/interno/status_mqtt', methods=['POST'])
+def status_mqtt():
+    dados = request.get_json(silent=True)
+    return jsonify({'mensagem': 'Status do MQTT recebido com sucesso', 'dados': dados}), 200
+
+# Recebe os dados enviados pelo serviço MQTT
 @app.route('/interno/dados_mqtt', methods=['POST'])
 def receber_dados_mqtt():
 
+    # Verifica se o conteúdo é JSON
     if not request.is_json:
         return jsonify({'erro': 'Content-Type deve ser application/json'}), 415
 
+    # Lê o JSON e verifica se é um objeto
     dados = request.get_json(silent=True)
-    # if not isinstance(dados, dict):
-    #     return jsonify({'erro': 'JSON inválido ou não é um objeto'}), 400
+    if not isinstance(dados, dict):
+        return jsonify({'erro': 'JSON inválido ou não é um objeto'}), 400
 
-    # id_cliente = dados.get('id_cliente')
-    # if not isinstance(id_cliente, str) or not id_cliente.strip():
-    #     return jsonify({'erro': 'Identificador inválido'}), 400
+    # Valida o identificador
+    id_cliente = dados.get('id_cliente')
+    if not isinstance(id_cliente, str) or not id_cliente.strip():
+        return jsonify({'erro': 'Identificador inválido'}), 400
 
-    # estado = dados.get('estado')
-    # if estado not in ESTADOS_VALIDOS:
-    #     return jsonify({'erro': 'Estado inválido'}), 400
+    # Valida o estado
+    estado = dados.get('estado')
+    if estado not in ESTADOS_VALIDOS:
+        return jsonify({'erro': 'Estado inválido'}), 400
 
-    # health = dados.get('health')
-    # if not isinstance(health, dict):
-    #     return jsonify({'erro': 'Health ausente ou inválido'}), 400
+    # Valida o health
+    health = dados.get('health')
+    if not isinstance(health, dict):
+        return jsonify({'erro': 'Health ausente ou inválido'}), 400
 
-    # if type(health.get('RSSI')) is not int:
-    #     return jsonify({'erro': 'RSSI deve ser inteiro'}), 400
+    # Valida o RSSI
+    if type(health.get('RSSI')) is not int:
+        return jsonify({'erro': 'RSSI deve ser inteiro'}), 400
 
-    # for campo in ['heap', 'stack', 'uptime']:
-    #     valor = health.get(campo)
-    #     if type(valor) is not int or valor < 0:
-    #         return jsonify({'erro': f'{campo} deve ser um inteiro não negativo'}), 400
+    # Valida heap, stack e uptime
+    for campo in ['heap', 'stack', 'uptime']:
+        valor = health.get(campo)
+        if type(valor) is not int or valor < 0:
+            return jsonify({'erro': f'{campo} deve ser um inteiro não negativo'}), 400
 
-    # print(f'Recebido: {id_cliente} | {estado} | {health}', flush=True)
+    # Verifica se o dispositivo está cadastrado
+    if buscar_dispositivo_por_cliente(id_cliente) is None:
+        return jsonify({'erro': 'Dispositivo não cadastrado'}), 404
 
     return jsonify({'mensagem': 'Dados recebidos com sucesso', 'dados': dados}), 200
-
-
-@app.route("/interno/status_mqtt", methods=["POST"])
-def status_mqtt():
-    dados = request.get_json(silent=True)
-
-    return jsonify({
-        "mensagem": "Status do MQTT recebido com sucesso",
-        "dados": dados
-    }), 200
-
-  
-@app.route("/teste/conexao_banco", methods=["GET"])    
-def conexao_banco():
-    conexao = conectar()
-    cursor = conexao.cursor()
-    cursor.execute('SELECT DATABASE()')
-    dados = cursor.fetchone()
-    print(dados)
-    cursor.close()
-    conexao.close()
-
-    return jsonify({
-        "mensagem": "Status do MQTT recebido com sucesso",
-        "dados": {"dados": dados}
-    }), 200
-
-
-
-
-
 
 
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
-
-
-
-
-    
