@@ -32,11 +32,15 @@ def processar_metricas(dados):
 
     health = dados.get('health')
     isinstance(health, dict) or falhar('Health ausente ou inválido')
-    type(health.get('RSSI')) is int or falhar('RSSI deve ser inteiro')
 
-    for campo in ['heap', 'stack', 'uptime']:
+    # os limites são os tamanhos das colunas do banco
+    rssi = health.get('RSSI')
+    (type(rssi) is int and -32768 <= rssi <= 32767) or falhar('RSSI deve ser um inteiro válido')
+
+    limites = {'heap': 2**31, 'stack': 2**31, 'uptime': 2**63}
+    for campo, limite in limites.items():
         valor = health.get(campo)
-        (type(valor) is int and valor >= 0) or falhar(f'{campo} deve ser um inteiro não negativo')
+        (type(valor) is int and 0 <= valor < limite) or falhar(f'{campo} inválido')
 
     dispositivos_repository.salvar_metricas(buscar_id(dados['id_cliente']), health)
 

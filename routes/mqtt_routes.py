@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify, current_app
+from mysql.connector import Error, InterfaceError
 
 from services import mqtt_service
 from services.mqtt_service import ErroAPI
@@ -12,9 +13,13 @@ def receber(processar):
         processar(request.get_json(silent=True))
     except ErroAPI as e:
         return jsonify({'erro': e.mensagem}), e.status
-    except Exception:
-        current_app.logger.exception('Falha ao gravar')
-        return jsonify({'erro': 'Erro interno do servidor'}), 500
+    except InterfaceError:
+        current_app.logger.exception('Banco indisponível')
+        return jsonify({'erro': 'Banco indisponível'}), 503
+    except Error as e:
+        current_app.logger.exception('Falha no banco')
+        status = dict.fromkeys([2002, 2003, 2006, 2013, 2055], 503).get(e.errno, 500)
+        return jsonify({'erro': 'Falha no banco'}), status
 
     return jsonify({'mensagem': 'Dados armazenados'}), 200
 
