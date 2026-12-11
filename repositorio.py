@@ -1,5 +1,5 @@
-
 from banco import conectar
+
 
 def buscar_dispositivo(id_cliente):
     conexao = conectar()
@@ -7,9 +7,9 @@ def buscar_dispositivo(id_cliente):
         cursor = conexao.cursor(dictionary=True)
         try:
             sql = """
-                SELECT id, numero_serie
+                SELECT id, id_cliente
                 FROM dispositivo
-                WHERE numero_serie = %s
+                WHERE id_cliente = %s
             """
             cursor.execute(sql, (id_cliente,))
             return cursor.fetchone()
