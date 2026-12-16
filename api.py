@@ -138,24 +138,13 @@ def receber_dados_mqtt():
 
     return jsonify({'mensagem': 'Dados recebidos com sucesso', 'dados': dados}), 200
 
-@app.route('/select/<int:device_id>', methods=['GET'])
-def select_banco(device_id):
-    dispositivo = buscar_dispositivo(device_id)
-    return jsonify({'dados': dispositivo}), 200
 
 
 @app.route('/select/<int:device_id>', methods=['GET'])
 def select_banco(device_id):
     dispositivo = buscar_dispositivo(device_id)
     return jsonify({'dados': dispositivo}), 200
-    # return "kauanny linda",200
-    #return jsonify({'dados': consultar('SELECT * FROM dispositivo')}), 200
 
-
-@app.route('/select/<int:device_id>', methods=['GET'])
-def select_banco(device_id):
-    dispositivo = buscar_dispositivo(device_id)
-    return jsonify({'dados': dispositivo}), 200
 
 @app.route('/adicionar_dispositivo', methods=['POST'])
 def adicionar_dispositivo_endpoint():
@@ -166,10 +155,6 @@ def adicionar_dispositivo_endpoint():
     adicionar_dispositivo(0)
     return jsonify({'mensagem': 'Dispositivo adicionado com sucesso'}), 201
 
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
-
-
-
-
-
